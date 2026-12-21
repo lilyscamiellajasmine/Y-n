@@ -1,0 +1,6 @@
+{
+  "name": "Khu Tập Thể Cũ — Hồ Sơ Giải Oan",
+  "description": "Game suy luận kinh dị bán hợp tác nhiều người chơi qua mạng: vạch trần hung thủ trước khi Thanh Oán Khí chạm ngưỡng 10.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
