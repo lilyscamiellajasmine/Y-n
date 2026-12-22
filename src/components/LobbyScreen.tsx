@@ -18,13 +18,14 @@ interface LobbyScreenProps {
   onCreateRoom: (playerName: string) => void;
   onJoinRoom: (roomCode: string, playerName: string) => void;
   onSetMode: (mode: GameMode) => void;
-  onSetCharCount: (count: 4 | 5 | 6) => void;
+  onSetCharCount: (count: 4 | 5 | 6 | 7 | 8) => void;
   onAddBots: () => void;
   onRemoveBots: () => void;
   onDraftChar: (charId: CharacterId) => void;
   onStartGame: () => void;
   onLeaveRoom: () => void;
   onOpenRules: () => void;
+  onOpenIntroStory: () => void;
 }
 
 const LOBBY_BG = '/src/assets/images/khu_tap_the_lobby_bg_1797862990092.jpg';
@@ -44,6 +45,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   onStartGame,
   onLeaveRoom,
   onOpenRules,
+  onOpenIntroStory,
 }) => {
   const [playerName, setPlayerName] = useState<string>(() => {
     try {
@@ -97,7 +99,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
       />
       <div className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#14130f]/80 via-[#14130f]/78 to-[#0e0d0a]/95" />
 
-      <div className="relative z-10 mx-auto max-w-[1320px] px-4 py-7 sm:px-6">
+      <div className="relative z-10 mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
         <header className="mb-7 text-center">
           <div className="mb-2.5 flex items-center justify-center gap-4">
             <span className="stamp-dossier text-[11px]">Hồ Sơ Mật · Khu B3</span>
@@ -111,8 +113,17 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
           <p className="mt-2 font-serif-dossier text-base italic text-[#c4bba1] sm:text-lg">
             12 cư dân, 4–6 nghi phạm mỗi ván — Nạn nhân và động cơ thay đổi hoàn toàn theo từng lượt chơi
           </p>
-          <div className="mt-3 flex items-center justify-center gap-4 text-xs font-mono-dossier text-[#aca389]">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-xs font-mono-dossier text-[#aca389]">
             <span>{connected ? 'Đã kết nối máy chủ' : 'Đang kết nối...'}</span>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={onOpenIntroStory}
+              className="inline-flex items-center gap-1.5 text-[#84d9c9] underline-offset-4 hover:underline whitespace-nowrap"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              Đọc cốt truyện Khu B3
+            </button>
             <span aria-hidden="true">·</span>
             <button
               type="button"
@@ -161,7 +172,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                     Tạo Phòng Mới
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-[#b8af96]">
-                    Mở mã phòng 4 ký tự, chọn 4–6 nhân vật từ 12 cư dân khu B3 và thêm Bot AI nếu muốn thử ngay.
+                    Mở mã phòng 4 ký tự, chọn 4–8 nhân vật từ 16 cư dân trên 4 tầng khu B3 và thêm Bot AI nếu muốn thử ngay.
                   </p>
                 </div>
                 <button
@@ -257,12 +268,14 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                   <select
                     aria-label="Số nhân vật mỗi ván"
                     value={roomState.targetCharCount}
-                    onChange={(e) => onSetCharCount(Number(e.target.value) as 4 | 5 | 6)}
+                    onChange={(e) => onSetCharCount(Number(e.target.value) as 4 | 5 | 6 | 7 | 8)}
                     className="rounded border border-[#524936] bg-[#191712] px-2.5 py-2 text-xs text-[#e8e0c9] focus:border-[#c8b653]"
                   >
                     <option value={4}>4 nhân vật / ván</option>
                     {roomState.mode === '4-6P' && <option value={5}>5 nhân vật / ván</option>}
                     <option value={6}>6 nhân vật / ván</option>
+                    {roomState.mode === '4-6P' && <option value={7}>7 nhân vật / ván</option>}
+                    {roomState.mode === '4-6P' && <option value={8}>8 nhân vật / ván</option>}
                   </select>
 
                   {hasBots ? (
@@ -351,16 +364,29 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 <div className="mt-4 space-y-2 border-t border-dashed border-[#3f382a] pt-3 text-sm leading-relaxed text-[#b8af96]">
                   <p>{modeCfg?.desc}</p>
                   <p className="font-mono-dossier text-xs text-[#e0b8b8]">
-                    Còn lại {12 - roomState.targetCharCount} nhân vật không được chọn → ngẫu nhiên chọn 1 làm Nạn Nhân khi bắt đầu!
+                    Còn lại {CHARACTERS.length - roomState.targetCharCount} nhân vật không được chọn → ngẫu nhiên chọn 1 làm Nạn Nhân khi bắt đầu!
+                  </p>
+                  <p className="font-mono-dossier text-[11px] text-[#d9c97a]">
+                    {roomState.mode === '4-6P'
+                      ? roomState.targetCharCount >= 8
+                        ? 'Oán Khí tối đa 28 · 2 Vong Nhập, Bà Đồng, Yếu Vía, Thám Tử, Pháp Sư & Cư Dân · 2 nghi phạm'
+                        : roomState.targetCharCount === 7
+                          ? 'Oán Khí tối đa 24 · 2 Vong Nhập, Bà Đồng, Yếu Vía & Cư Dân · 2 nghi phạm'
+                          : roomState.targetCharCount === 6
+                            ? 'Oán Khí tối đa 24 · 1 Vong Nhập, Bà Đồng, Yếu Vía & Cư Dân · 2 nghi phạm'
+                            : 'Oán Khí tối đa 20 · Chỉ có Vong Nhập & Cư Dân · 1 nghi phạm'
+                      : roomState.targetCharCount >= 6
+                        ? 'Oán Khí tối đa 24 · 2 nghi phạm (có Đồng Phạm)'
+                        : 'Oán Khí tối đa 20 · 1 nghi phạm'}
                   </p>
                 </div>
               </section>
 
-              {/* 12-Character Draft Grid */}
+              {/* 16-Character Draft Grid */}
               <section className="concrete-surface rounded p-5 lg:col-span-8">
                 <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#3f382a] pb-2.5">
                   <h2 className="font-serif-dossier text-lg font-bold text-[#c8b653]">
-                    Danh sách 12 cư dân Khu B3
+                    Danh sách {CHARACTERS.length} cư dân Khu B3
                   </h2>
                   <span className="font-mono-dossier text-xs text-[#7ec4b7]">
                     Mỗi người chọn {perPlayer} nhân vật · Bạn đang chọn:{' '}
@@ -390,25 +416,28 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                               : 'border-[#4a4231] bg-[#1d1a14] hover:border-[#c8b653]'
                         }`}
                       >
-                        <div className="h-14 w-14 shrink-0 overflow-hidden rounded border border-[#6e6146] bg-[#14120e]">
+                        <div className="h-20 w-20 shrink-0 overflow-hidden rounded border-2 border-[#7d6e4e] bg-[#14120e] shadow-md sm:h-24 sm:w-24">
                           <CharacterAvatar character={ch} className="h-full w-full" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="truncate font-serif-dossier text-[15px] font-bold text-[#e8e0c9]">
+                          <div className="truncate font-serif-dossier text-base font-bold text-[#e8e0c9]">
                             {ch.name}
                           </div>
                           <div className="truncate font-mono-dossier text-[10px] text-[#c8b653]">
-                            {ch.abilityName} · {ch.roleTitle}
+                            {ch.household} · {ch.apartment}
                           </div>
-                          <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#b3aa92]">
-                            {profile.bio}
+                          <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-[#d4cbb3]">
+                            {ch.relationSummary}
                           </p>
-                          <div className="mt-1 font-mono-dossier text-[10px] text-[#8ad1c3]">
-                            {isMine
-                              ? 'Bạn đang chọn'
-                              : owner
-                                ? `Giữ bởi ${owner.name}`
-                                : 'Có thể làm Nạn nhân'}
+                          <div className="mt-1.5 flex items-center justify-between gap-1 font-mono-dossier text-[10px]">
+                            <span className="truncate text-[#8ad1c3]">
+                              {isMine
+                                ? 'Bạn đang chọn'
+                                : owner
+                                  ? `Giữ bởi ${owner.name}`
+                                  : 'Có thể làm Nạn nhân'}
+                            </span>
+                            <span className="shrink-0 text-[#a59d84]">{ch.abilityName}</span>
                           </div>
                         </div>
                       </button>

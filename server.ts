@@ -3,8 +3,8 @@ import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import { WebSocket, WebSocketServer } from 'ws';
-import { ClientMessage, ServerMessage } from './shared/gameData';
-import { GameManager } from './server/gameEngine';
+import { type ClientMessage, type ServerMessage } from './shared/gameData.ts';
+import { GameManager } from './server/gameEngine.ts';
 
 interface ConnectedClient {
   ws: WebSocket;
@@ -131,11 +131,34 @@ async function startServer() {
         case 'ack_disprove':
           error = gameManager.ackDisprove(client.roomCode, client.playerId);
           break;
+        case 'ack_room_clue':
+          error = gameManager.ackRoomClue(client.roomCode, client.playerId);
+          break;
+        case 'solve_artifact':
+          error = gameManager.solveArtifact(
+            client.roomCode,
+            client.playerId,
+            msg.artifactId,
+            msg.optionId
+          );
+          break;
         case 'use_ability':
           error = gameManager.useAbility(client.roomCode, client.playerId);
           break;
+        case 'use_item':
+          error = gameManager.useItem(client.roomCode, client.playerId, msg.itemUid);
+          break;
+        case 'purify_dread':
+          error = gameManager.purifyDread(client.roomCode, client.playerId);
+          break;
         case 'traitor_sabotage':
           error = gameManager.traitorSabotage(client.roomCode, client.playerId);
+          break;
+        case 'traitor_redact':
+          error = gameManager.traitorRedact(client.roomCode, client.playerId);
+          break;
+        case 'traitor_swap_clue':
+          error = gameManager.traitorSwapClue(client.roomCode, client.playerId);
           break;
         case 'make_accusation':
           error = gameManager.makeAccusation(
@@ -143,11 +166,27 @@ async function startServer() {
             client.playerId,
             msg.suspectCardId,
             msg.weaponCardId,
-            msg.roomCardId
+            msg.roomCardId,
+            msg.accompliceCardId
           );
           break;
         case 'restart_lobby':
           error = gameManager.restartLobby(client.roomCode, client.playerId);
+          break;
+        case 'set_bot_speed':
+          error = gameManager.setBotSpeed(client.roomCode, client.playerId, msg.speed);
+          break;
+        case 'ready_to_play':
+          error = gameManager.readyToPlay(client.roomCode, client.playerId);
+          break;
+        case 'call_meeting':
+          error = gameManager.callMeeting(client.roomCode, client.playerId);
+          break;
+        case 'send_meeting_chat':
+          error = gameManager.sendMeetingChat(client.roomCode, client.playerId, msg.text);
+          break;
+        case 'cast_meeting_vote':
+          error = gameManager.castMeetingVote(client.roomCode, client.playerId, msg.targetCharId);
           break;
         case 'leave_room':
           gameManager.leaveRoom(client.roomCode, client.playerId);
